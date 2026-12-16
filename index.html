@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b3d91">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="משמרות">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>המשמרות שלי</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:light dark;
+  --bg:light-dark(#f2f4f8,#0d1117);
+  --card:light-dark(#ffffff,#161b23);
+  --ink:light-dark(#101828,#eef1f6);
+  --mute:light-dark(#5b6475,#9aa4b5);
+  --faint:light-dark(#98a2b3,#5e6878);
+  --line:light-dark(#e4e8ef,#252c38);
+  --soft:light-dark(#f6f7fa,#1c222c);
+  --blue:#1d5fd6; --blue-ink:light-dark(#1d5fd6,#7aa7ff); --blue-soft:light-dark(#e7efff,#1a2742);
+  --me:light-dark(#e6f7ec,#123020); --me-line:#2fb465; --me-ink:light-dark(#137a3e,#6fdc9c);
+  --gap:light-dark(#fff4e0,#33260f); --gap-ink:light-dark(#a15c00,#f0b45a);
+  --yes:#1f9d55; --yes-soft:light-dark(#e5f6ec,#12301f);
+  --no:#d92d20; --no-soft:light-dark(#fdecea,#3a1513);
+  --m:#f2a516; --a:#13a3d8; --n:#5b5bd6;
+  --nav:64px; --sb:env(safe-area-inset-bottom,0px); --st:env(safe-area-inset-top,0px);
+}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html{scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Rubik,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.wrap{max-width:620px;margin:0 auto;padding:0 16px calc(var(--nav) + var(--sb) + 24px)}
+body.wide .wrap{max-width:1240px}
+
+/* top */
+header.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);padding:calc(12px + var(--st)) 16px 10px;margin:0 -16px;display:flex;align-items:center;gap:10px}
+header.top h1{font-size:20px;font-weight:700;margin:0;line-height:1.2}
+header.top .unit{font-size:13px;color:var(--mute)}
+header.top .grow{flex:1}
+.icon-btn{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;color:var(--mute)}
+.icon-btn:active{background:var(--soft)}
+.icon-btn svg{width:22px;height:22px}
+
+h2{font-size:15px;font-weight:600;color:var(--mute);margin:24px 2px 10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px}
+.muted{color:var(--mute)} .small{font-size:13px}
+.center{text-align:center}
+.ltr{direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums}
+
+/* next shift */
+.next{background:var(--blue);background:linear-gradient(160deg,#1d5fd6,#0b3d91);color:#fff;border-radius:22px;padding:20px;margin-top:6px}
+.next.night{background:linear-gradient(160deg,#3b3fb5,#161a52)}
+.next .k{font-size:14px;opacity:.85}
+.next .d{font-size:30px;font-weight:700;line-height:1.15;margin-top:4px}
+.next .t{font-size:24px;font-weight:600;margin-top:2px}
+.next .u{font-size:15px;opacity:.9;margin-top:6px}
+.next .in{display:inline-block;margin-top:12px;background:rgba(255,255,255,.16);border-radius:999px;padding:5px 12px;font-size:14px;font-weight:500}
+.next .acts{display:flex;gap:8px;margin-top:16px}
+.next .acts button{flex:1;min-height:46px;border-radius:14px;background:rgba(255,255,255,.16);color:#fff;font-weight:600;font-size:15px}
+.next .acts button:active{background:rgba(255,255,255,.26)}
+
+.alert{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:16px;background:var(--blue-soft);color:var(--blue-ink);margin-top:12px;width:100%;text-align:right;font-weight:500}
+.alert b{display:block;font-weight:700}
+.alert .arrow{margin-inline-start:auto;font-size:20px}
+.alert.warn{background:var(--gap);color:var(--gap-ink)}
+
+/* my shifts list */
+.list{display:flex;flex-direction:column;gap:8px}
+.row{display:flex;align-items:center;gap:14px;padding:12px 14px}
+.row .date{width:46px;text-align:center;flex:none}
+.row .date b{display:block;font-size:22px;font-weight:700;line-height:1}
+.row .date span{font-size:12.5px;color:var(--mute)}
+.row .main{flex:1}
+.row .main .tm{font-size:17px;font-weight:600}
+.row .main .nm{font-size:14px;color:var(--mute)}
+.row.past{opacity:.55}
+.dot{width:10px;height:10px;border-radius:50%;flex:none;display:inline-block}
+.dot.morning{background:var(--m)} .dot.afternoon,.dot.mid{background:var(--a)} .dot.night{background:var(--n)}
+.more{display:block;width:100%;padding:12px;color:var(--blue-ink);font-weight:600;font-size:15px;text-align:center}
+
+/* schedule */
+.bar{display:flex;align-items:center;gap:8px;margin-top:4px}
+.bar .title{flex:1;text-align:center;font-weight:600;font-size:17px}
+.nav-btn{width:44px;height:44px;border-radius:12px;background:var(--card);border:1px solid var(--line);display:grid;place-items:center;color:var(--ink)}
+.nav-btn:disabled{opacity:.35}
+.nav-btn svg{width:20px;height:20px}
+.seg{display:flex;background:var(--line);border-radius:12px;padding:3px;margin-top:10px}
+.seg button{flex:1;min-height:38px;border-radius:9px;font-size:15px;font-weight:500;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-top:10px}
+.days button{position:relative;border-radius:12px;background:var(--card);border:1px solid var(--line);padding:6px 0 7px;text-align:center}
+.days button span{display:block;font-size:12.5px;color:var(--mute)}
+.days button b{font-size:18px;font-weight:600}
+.days button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.days button[aria-pressed=true] span{color:inherit;opacity:.7}
+.days button.today b{color:var(--blue-ink)}
+.days button[aria-pressed=true].today b{color:inherit}
+.days button i{position:absolute;top:5px;left:5px;width:8px;height:8px;border-radius:50%;background:var(--me-line)}
+.search{position:relative;margin-top:10px}
+.search input{width:100%;height:46px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 40px 0 12px;font-size:16px}
+.search svg{position:absolute;right:12px;top:13px;width:20px;height:20px;color:var(--faint)}
+.search button{position:absolute;left:4px;top:4px;width:38px;height:38px;border-radius:10px;color:var(--faint);font-size:20px}
+
+.units{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin-top:12px}
+@media(min-width:900px){body.wide .units{grid-template-columns:repeat(auto-fill,minmax(360px,1fr))}}
+.unit h3{margin:0;padding:12px 14px 8px;font-size:16px;font-weight:600;display:flex;gap:8px;align-items:center}
+.unit h3 .gapcount{margin-inline-start:auto;font-size:12.5px;font-weight:500;color:var(--gap-ink);background:var(--gap);border-radius:999px;padding:2px 9px}
+.slot{display:flex;align-items:center;gap:10px;padding:9px 14px;border-top:1px solid var(--line);min-height:52px}
+.slot .per{width:64px;flex:none;font-size:13px;color:var(--mute);display:flex;align-items:center;gap:6px}
+.slot .who{flex:1}
+.slot .who div{font-weight:500}
+.slot .who .x{font-size:12.5px;color:var(--mute)}
+.slot .hrs{font-size:13px;color:var(--mute)}
+.slot.me{background:var(--me)}
+.slot.me .who div{color:var(--me-ink);font-weight:700}
+.slot.hit{background:var(--gap)}
+.slot .empty{color:var(--gap-ink);font-weight:500}
+.call{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;color:var(--mute);background:var(--soft);flex:none}
+.call svg{width:18px;height:18px}
+
+/* week grid */
+.gridbox{margin-top:12px;overflow:auto;border:1px solid var(--line);border-radius:16px;background:var(--card);max-height:calc(100dvh - 250px);-webkit-overflow-scrolling:touch}
+body.wide .gridbox{max-height:none}
+table.g{border-collapse:separate;border-spacing:0;width:100%;min-width:760px;font-size:13px}
+.g th,.g td{border-bottom:1px solid var(--line);border-left:1px solid var(--line);padding:6px 7px;vertical-align:top;text-align:right}
+.g thead th{position:sticky;top:0;z-index:3;background:var(--card);font-weight:600;color:var(--mute);text-align:center;font-size:12.5px}
+.g thead th.today{color:var(--blue-ink)}
+.g .side{position:sticky;right:0;z-index:2;background:var(--card);width:92px;min-width:92px;box-shadow:-6px 0 8px -7px rgba(0,0,0,.25)}
+.g thead .side{z-index:4}
+.g .side .un{display:block;font-size:11.5px;font-weight:700;color:var(--blue-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.g .side .pn{display:flex;align-items:center;gap:5px;font-weight:600;font-size:12.5px}
+.g .side .ph{font-size:11px;color:var(--faint)}
+.g tr.uh td{background:var(--blue-soft);padding:0;border-left:0}
+.g tr.uh span{position:sticky;right:0;display:inline-block;padding:7px 10px;font-weight:700;color:var(--blue-ink);background:var(--blue-soft)}
+.g td.c{min-width:92px}
+.g .p{border-radius:8px;padding:3px 5px;line-height:1.25}
+.g .p+.p{margin-top:3px}
+.g .p small{display:block;font-size:10.5px;color:var(--mute)}
+.g .p.me{background:var(--me);outline:1.5px solid var(--me-line);color:var(--me-ink);font-weight:700}
+.g .p.hit{background:var(--gap)}
+.g .p.gap{border:1.5px dashed var(--gap-ink);color:var(--gap-ink);text-align:center;font-size:12px}
+.g .na{color:var(--faint);text-align:center}
+
+/* availability */
+.status{display:flex;gap:10px;align-items:flex-start;border-radius:14px;padding:12px 14px;margin-top:12px;font-size:15px}
+.status.ok{background:var(--yes-soft);color:var(--yes)}
+.status.info{background:var(--blue-soft);color:var(--blue-ink)}
+.status.closed{background:var(--soft);color:var(--mute)}
+.status.err{background:var(--no-soft);color:var(--no)}
+.how{font-size:14px;color:var(--mute);margin:14px 2px 0}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.chips button{min-height:40px;border-radius:999px;border:1px solid var(--line);background:var(--card);padding:0 12px;font-size:14.5px;font-weight:500}
+.chips button:active{background:var(--soft)}
+.aday{margin-top:10px;padding:4px 0}
+.aday .h{display:flex;align-items:baseline;gap:8px;padding:8px 14px 4px;font-weight:600}
+.aday .h span{font-weight:400;font-size:13.5px;color:var(--mute)}
+.aday .h em{font-style:normal;font-size:12px;font-weight:500;color:var(--gap-ink);background:var(--gap);border-radius:6px;padding:1px 6px}
+.arow{display:flex;align-items:center;gap:8px;padding:5px 14px}
+.arow .lb{flex:1;display:flex;align-items:center;gap:8px;font-size:15px}
+.arow .lb small{color:var(--faint);font-size:12.5px}
+.tog{display:flex;gap:6px}
+.tog button{min-width:76px;min-height:42px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);font-weight:600;font-size:14.5px;color:var(--mute)}
+.tog button.y[aria-pressed=true]{background:var(--yes);border-color:var(--yes);color:#fff}
+.tog button.n[aria-pressed=true]{background:var(--no);border-color:var(--no);color:#fff}
+.tog button:disabled{opacity:.5}
+textarea,input[type=date]{width:100%;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:11px 12px;font-size:16px}
+input[type=date]{min-height:48px;-webkit-appearance:none;appearance:none}
+textarea{min-height:76px;resize:vertical}
+label.l{display:block;font-size:14px;font-weight:500;color:var(--mute);margin:16px 2px 6px}
+.dock{position:sticky;bottom:calc(var(--nav) + var(--sb) + 10px);margin-top:16px;z-index:5}
+.dock .prog{display:flex;justify-content:space-between;gap:8px;font-size:13.5px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:7px 12px;margin-bottom:8px;box-shadow:0 4px 16px -8px rgba(0,0,0,.3)}
+.dock .prog .bad{color:var(--no)}
+.btn{width:100%;min-height:52px;border-radius:14px;background:var(--blue);color:#fff;font-weight:600;font-size:16.5px;box-shadow:0 8px 20px -10px rgba(29,95,214,.8)}
+.btn:disabled{background:var(--faint);box-shadow:none}
+
+/* leave */
+.types{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.types button{min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);font-size:14px;font-weight:500;color:var(--mute);padding:4px 2px}
+.types button[aria-pressed=true]{border-color:var(--blue);background:var(--blue-soft);color:var(--blue-ink);font-weight:600}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.cnt{font-size:14px;color:var(--blue-ink);font-weight:500;margin:8px 2px 0;min-height:20px}
+.req{display:flex;gap:10px;align-items:center;padding:12px 14px;border-top:1px solid var(--line)}
+.req:first-child{border-top:0}
+.req .m{flex:1}
+.req .m b{display:block;font-weight:600}
+.req .m span{font-size:13.5px;color:var(--mute)}
+.badge{font-size:13px;font-weight:600;border-radius:999px;padding:3px 10px;white-space:nowrap}
+.badge.pending{background:var(--gap);color:var(--gap-ink)}
+.badge.approved{background:var(--yes-soft);color:var(--yes)}
+.badge.rejected{background:var(--no-soft);color:var(--no)}
+
+/* nav */
+nav.tabs{position:fixed;inset:auto 0 0 0;z-index:30;background:color-mix(in srgb,var(--card) 94%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding-bottom:var(--sb)}
+nav.tabs div{max-width:620px;margin:0 auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));height:var(--nav)}
+nav.tabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12.5px;font-weight:500;color:var(--faint);position:relative}
+nav.tabs svg{width:24px;height:24px}
+nav.tabs button[aria-current=page]{color:var(--blue-ink)}
+nav.tabs button[aria-current=page]::before{content:"";position:absolute;top:0;width:32px;height:3px;border-radius:0 0 3px 3px;background:var(--blue-ink)}
+nav.tabs .pip{position:absolute;top:10px;margin-right:22px;width:9px;height:9px;border-radius:50%;background:var(--no);border:2px solid var(--card)}
+
+/* setup + misc */
+.setup{max-width:440px;margin:12vh auto 0;padding:0 20px;text-align:center}
+.setup .logo{width:72px;height:72px;border-radius:20px;background:linear-gradient(160deg,#1d5fd6,#0b3d91);display:grid;place-items:center;margin:0 auto 18px;color:#fff}
+.setup h1{font-size:26px;margin:0 0 8px}
+.setup p{color:var(--mute);margin:0 0 20px}
+.setup input{width:100%;height:52px;border-radius:14px;border:1px solid var(--line);background:var(--card);padding:0 14px;font-size:16px;direction:ltr;text-align:left;margin-bottom:12px}
+.spin{width:34px;height:34px;border-radius:50%;border:4px solid var(--line);border-top-color:var(--blue);animation:sp 0.8s linear infinite;margin:30vh auto 0}
+@keyframes sp{to{transform:rotate(360deg)}}
+.toast{position:fixed;left:50%;bottom:calc(var(--nav) + var(--sb) + 16px);transform:translate(-50%,20px);opacity:0;background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:500;z-index:60;transition:.2s;pointer-events:none;max-width:90vw;text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.empty{padding:20px;text-align:center;color:var(--mute)}
+
+/* ===== full-page layout (no cards) ===== */
+:root{--bg:light-dark(#ffffff,#0d1117);--soft:light-dark(#f4f6f9,#161b23)}
+.card{background:transparent;border:0;border-radius:0;margin-inline:-16px;border-bottom:1px solid var(--line)}
+h2{margin:0 -16px;padding:18px 16px 8px;font-size:14px;color:var(--mute);border-bottom:1px solid var(--line)}
+.list{gap:0}
+.row{padding:14px 16px}
+.next{margin:6px -16px 0;border-radius:0;padding:22px 16px}
+.alert{border-radius:0;margin:0 -16px;width:calc(100% + 32px);padding:14px 16px}
+.more{border-bottom:1px solid var(--line);margin:0 -16px;width:calc(100% + 32px)}
+.seg,.days,.search{margin-top:12px}
+.units{gap:0;margin-top:14px}
+.units .unit{border-top:1px solid var(--line)}
+.unit h3{background:var(--soft);padding:10px 16px;font-size:15.5px;border-bottom:1px solid var(--line)}
+.slot{padding:10px 16px;border-top:0;border-bottom:1px solid var(--line)}
+.slot:last-child{border-bottom:0}
+@media(min-width:900px){body.wide .units{gap:0 24px}body.wide .unit{margin-inline:0}}
+.gridbox{margin:14px -16px 0;border-radius:0;border-inline:0;background:transparent}
+.g thead th,.g .side{background:var(--bg)}
+.status{border-radius:0;margin:12px -16px 0;padding:12px 16px}
+.aday{margin-top:0;padding:0 0 6px;border-top:0}
+.aday .h{background:var(--soft);padding:10px 16px;border-bottom:1px solid var(--line);margin-bottom:4px}
+.arow{padding:5px 16px}
+.chips{margin-bottom:14px}
+#v-leave .card{padding:14px 16px 18px!important}
+#reqs.card{padding:0!important}
+.req{padding:12px 16px}
+.dock .prog{border-radius:10px}
+
+/* availability week grid */
+#v-avail .seg{margin-top:12px}
+.agbox{margin:10px -16px 0;overflow-x:auto}
+table.ag{width:100%;border-collapse:separate;border-spacing:4px;table-layout:fixed;padding:0 12px}
+.ag th{font-weight:500}
+.ag thead th:first-child{width:74px}
+.ag .dh{width:100%;min-height:52px;border-radius:12px;background:var(--soft);font-size:12.5px;color:var(--mute);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
+.ag .dh b{font-size:17px;color:var(--ink);font-weight:600}
+.ag .dh.we{background:var(--gap)}
+.ag .rh{width:100%;min-height:52px;display:flex;align-items:center;gap:6px;font-size:14px;font-weight:500;text-align:right}
+.ag .ac{width:100%;height:52px;border-radius:12px;border:1.5px dashed var(--line);background:var(--bg);font-size:20px;font-weight:700;display:grid;place-items:center;transition:transform .08s}
+.ag .ac:active{transform:scale(.92)}
+.ag .ac[data-s=available]{background:var(--yes);border:1.5px solid var(--yes);color:#fff}
+.ag .ac[data-s=unavailable]{background:var(--no-soft);border:1.5px solid var(--no);color:var(--no)}
+.ag .ac.na{border:0;color:var(--faint);font-weight:400}
+.ag button:disabled{opacity:.55}
+
+/* contact sheet */
+.slot button.who{text-align:right;padding:4px 0}
+.g button.p{display:block;width:100%;text-align:right;cursor:pointer}
+.g button.p:not(.me):not(.hit):hover{background:var(--soft)}
+.sheet{position:fixed;inset:0;z-index:70;background:rgba(10,15,25,0);transition:background .2s;display:flex;align-items:flex-end;justify-content:center}
+.sheet.on{background:rgba(10,15,25,.45)}
+.sheet-in{position:relative;width:100%;max-width:520px;background:var(--bg);border-radius:20px 20px 0 0;padding:10px 20px calc(24px + var(--sb));transform:translateY(100%);transition:transform .2s ease}
+.sheet.on .sheet-in{transform:none}
+@media(min-width:700px){.sheet{align-items:center}.sheet-in{border-radius:20px;transform:translateY(20px);opacity:0;transition:.2s}.sheet.on .sheet-in{opacity:1}}
+.grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 10px}
+.sh-x{position:absolute;top:8px;left:8px;font-size:18px}
+.sh-name{font-size:24px;font-weight:700;margin-top:4px}
+.sh-sub{color:var(--mute);font-size:14.5px;margin-top:2px}
+.sh-row{display:flex;gap:12px;align-items:baseline;padding:14px 0 8px;border-top:1px solid var(--line);margin-top:14px}
+.sh-k{width:56px;flex:none;color:var(--mute);font-size:14px}
+.sh-v{font-size:17px;font-weight:500;text-align:right}
+.sh-acts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.sh-btn{display:flex;align-items:center;justify-content:center;min-height:50px;border-radius:14px;font-weight:600;font-size:16px;text-decoration:none;color:#fff}
+.call-b{background:var(--yes)} .wa-b{background:#128c4a} .waze-b{background:#05c8f7;color:#0b2540} .map-b{background:var(--soft);color:var(--ink);border:1px solid var(--line)}
+
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div id="setup" class="setup" hidden>
+  <div class="logo"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16" rx="3"/><path d="M3 9.5h18M8 3v3M16 3v3M9 15l2 2 4-4"/></svg></div>
+  <h1>המשמרות שלי</h1>
+  <p>הדבק כאן את הקישור האישי שקיבלת מ-SmartShift. הוא נשמר רק במכשיר הזה.</p>
+  <form id="setupForm">
+    <input id="linkIn" type="url" inputmode="url" placeholder="https://g1-smartshift.base44.app/s/..." autocomplete="off" required>
+    <button class="btn" type="submit">כניסה</button>
+  </form>
+  <p id="setupErr" class="small" style="color:var(--no);margin-top:12px"></p>
+</div>
+
+<div id="loading" class="spin" hidden></div>
+
+<div class="wrap" id="app" hidden>
+  <header class="top">
+    <div class="grow"><h1 id="hello"></h1><div class="unit" id="unitName"></div></div>
+    <button class="icon-btn" id="refresh" aria-label="רענון"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 10-2.3 5.7M20 4v7h-7"/></svg></button>
+    <button class="icon-btn" id="logout" aria-label="החלפת משתמש"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h3a2 2 0 012 2v12a2 2 0 01-2 2h-3M10 17l-5-5 5-5M5 12h11"/></svg></button>
+  </header>
+
+  <main>
+    <section id="v-home">
+      <div id="nextCard"></div>
+      <button class="alert" id="availAlert" hidden></button>
+      <h2>המשמרות הבאות</h2>
+      <div class="list" id="upcoming"></div>
+      <button class="more" id="pastBtn">הצג משמרות קודמות</button>
+      <div class="list" id="past" hidden></div>
+    </section>
+
+    <section id="v-sched" hidden>
+      <div class="bar">
+        <button class="nav-btn" id="wPrev" aria-label="שבוע קודם"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button>
+        <div class="title ltr" id="wTitle"></div>
+        <button class="nav-btn" id="wNext" aria-label="שבוע הבא"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg></button>
+      </div>
+      <div class="seg" role="group" aria-label="תצוגה">
+        <button data-mode="day" aria-pressed="true">יום</button>
+        <button data-mode="week" aria-pressed="false">כל השבוע</button>
+      </div>
+      <div class="days" id="days"></div>
+      <div class="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <input id="q" type="search" placeholder="חיפוש עובד או ניידת" autocomplete="off" enterkeyhint="search">
+        <button id="qx" aria-label="ניקוי" hidden>×</button>
+      </div>
+      <div id="schedOut"></div>
+    </section>
+
+    <section id="v-avail" hidden>
+      <div class="bar">
+        <button class="nav-btn" id="aPrev" aria-label="שבוע קודם"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button>
+        <div class="title ltr" id="aTitle"></div>
+        <button class="nav-btn" id="aNext" aria-label="שבוע הבא"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg></button>
+      </div>
+      <div id="aStatus"></div>
+      <div id="aBody"></div>
+    </section>
+
+    <section id="v-leave" hidden>
+      <h2 style="margin-top:8px">בקשה חדשה</h2>
+      <div class="card" style="padding:16px">
+        <div class="types" id="types"></div>
+        <div class="two">
+          <div><label class="l" for="from">מתאריך</label><input type="date" id="from"></div>
+          <div><label class="l" for="to">עד תאריך</label><input type="date" id="to"></div>
+        </div>
+        <div class="cnt" id="cnt"></div>
+        <label class="l" for="reason">הערה <span class="small">(לא חובה)</span></label>
+        <textarea id="reason" placeholder="פרטים למנהל"></textarea>
+        <div style="margin-top:14px"><button class="btn" id="lSend" disabled>שליחת בקשה</button></div>
+      </div>
+      <h2>הבקשות שלי</h2>
+      <div class="card" id="reqs"></div>
+    </section>
+  </main>
+</div>
+
+<nav class="tabs" id="tabs" hidden><div>
+  <button data-v="home" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16" rx="3"/><path d="M3 9.5h18M8 3v3M16 3v3M9 15l2 2 4-4"/></svg>שלי</button>
+  <button data-v="sched"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19a5.5 5.5 0 0111 0M16 5.3a3.2 3.2 0 010 5.4M17.5 14a5.5 5.5 0 013 5"/></svg>סידור</button>
+  <button data-v="avail"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="17" rx="3"/><path d="M8 2.5v3M16 2.5v3M8.5 12.5l2.2 2.2 4.8-4.8"/></svg>זמינות<span class="pip" id="availPip" hidden></span></button>
+  <button data-v="leave"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 12V21M4 11a8 8 0 0116 0c-1.6-1.1-3.4-1.1-5.3 0-1-1.1-1.9-1.6-2.7-1.6S10.3 9.9 9.3 11C7.4 9.9 5.6 9.9 4 11z"/></svg>חופשה</button>
+</div></nav>
+<div class="toast" id="toast" role="status"></div>
+<div class="sheet" id="sheet" hidden><div class="sheet-in" role="dialog" aria-modal="true" aria-label="פרטי עובד">
+  <div class="grab"></div><button class="icon-btn sh-x" id="sheetClose" aria-label="סגירה">✕</button>
+  <div id="sheetBody"></div></div></div>
+
+<script>
+{
+/* ---------- config ---------- */
+const API = "https://g1-smartshift.base44.app/api/apps/6aa314da3d5aafbe1d0a4f0b/functions/";
+const KEY = "ss_link_token";
+const DN = ["ראשון","שני","שלישי","רביעי","חמישי","שישי","שבת"];
+const DL = ["א׳","ב׳","ג׳","ד׳","ה׳","ו׳","ש׳"];
+const PER = {morning:"בוקר",mid:"ביניים",afternoon:"צהריים",night:"לילה"};
+const PER_ORDER = ["morning","mid","afternoon","night"];
+const LEAVE = {vacation:"חופשה",sick:"מחלה",reserve_duty:"מילואים",day_off:"יום חופש",training:"הכשרה",study_day:"יום לימודים",bereavement:"אבל",other:"אחר"};
+const LSTAT = {pending:"בבדיקה",approved:"אושרה",rejected:"נדחתה"};
+
+/* ---------- helpers ---------- */
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad = n => String(n).padStart(2,"0");
+const ymd = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const pd = s => new Date(s + "T00:00:00");
+const addDays = (s,n) => { const d = pd(s); d.setDate(d.getDate()+n); return ymd(d); };
+const sunday = d => { const x = new Date(d); x.setDate(x.getDate()-x.getDay()); return ymd(x); };
+const dm = s => { const d = pd(s); return `${d.getDate()}/${d.getMonth()+1}`; };
+const weekDates = ws => Array.from({length:7}, (_,i) => addDays(ws,i));
+const trim = s => String(s ?? "").trim();
+function span(date, st, en){ const a = new Date(`${date}T${st}:00`), b = new Date(`${date}T${en}:00`); if (b <= a) b.setDate(b.getDate()+1); return [a,b]; }
+const hours = (a,b) => Math.round((b-a)/36e5*10)/10;
+function period(t){ return t.shift_period || (t.is_night ? "night" : parseInt((t.start_time||"0").split(":")[0],10) < 12 ? "morning" : "afternoon"); }
+function shiftPeriod(s){ const h = parseInt((s.start_time||"0").split(":")[0],10); return s.is_night || h >= 19 || h < 4 ? "night" : h < 12 ? "morning" : "afternoon"; }
+function activeOn(t, date){ return t.active !== false && (!(t.weekdays && t.weekdays.length) || t.weekdays.includes(pd(date).getDay())); }
+const isHandover = s => !!s && (s.is_handover || String(s.shift_name||"").includes("חפיפה"));
+function toast(msg){ const t = $("#toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("on"), 2600); }
+function relDay(date){
+  const today = pd(ymd(new Date())), d = pd(date), n = Math.round((d - today)/864e5);
+  return n === 0 ? "היום" : n === 1 ? "מחר" : n === -1 ? "אתמול" : null;
+}
+function until(ms){
+  const m = Math.round(ms/6e4); if (m < 60) return `${m} דקות`;
+  const h = Math.floor(m/60), d = Math.floor(h/24);
+  if (d >= 1) return `${d === 1 ? "יום" : d === 2 ? "יומיים" : d + " ימים"}${h%24 ? ` ו-${h%24} שעות` : ""}`;
+  return `${h === 1 ? "שעה" : h === 2 ? "שעתיים" : h + " שעות"}${m%60 ? ` ו-${m%60} דק׳` : ""}`;
+}
+
+/* ---------- api ---------- */
+let token = null;
+try { token = localStorage.getItem(KEY); } catch(e) {}
+async function call(fn, body = {}){
+  const r = await fetch(API + fn, { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({ token, ...body }) });
+  let j = null; try { j = await r.json(); } catch(e) {}
+  if (!r.ok) throw new Error((j && (j.error || j.message)) || `שגיאה (${r.status})`);
+  return j;
+}
+function tokenFrom(text){ const m = String(text).match(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i); return m ? m[0] : null; }
+
+/* ---------- state ---------- */
+let D = null;                 // getPublicSchedule result
+let view = "home";
+let sWeek = null, sDay = 0, sMode = "day", q = "";
+let aWeek = null, A = null, aSel = {}, aNote = "", aBusy = false;
+let aView = (()=>{ try { return localStorage.getItem("ss_aview") || "week"; } catch(e) { return "week"; } })();
+let lType = "vacation";
+
+/* ---------- boot ---------- */
+async function boot(){
+  const fromUrl = tokenFrom(location.hash) || tokenFrom(location.search);
+  if (fromUrl){ token = fromUrl; try { localStorage.setItem(KEY, token); } catch(e) {} history.replaceState(null, "", location.pathname); }
+  if (!token){ show("setup"); return; }
+  show("loading");
+  try {
+    D = await call("getPublicSchedule");
+    show("app");
+    $("#hello").textContent = `שלום, ${trim(D.full_name).split(" ")[0] || ""}`;
+    $("#unitName").textContent = trim(D.unit_name);
+    initSched(); renderHome(); renderLeave();
+    loadAvail(sunday(addDays(ymd(new Date()), 7)), true);
+    go(location.hash.slice(1) || "home", true);
+  } catch(e){
+    show("setup"); $("#setupErr").textContent = "לא הצלחתי לטעון: " + e.message + ". בדוק שהקישור נכון.";
+  }
+}
+function show(which){
+  $("#setup").hidden = which !== "setup"; $("#loading").hidden = which !== "loading";
+  $("#app").hidden = which !== "app"; $("#tabs").hidden = which !== "app";
+}
+$("#setupForm").addEventListener("submit", e => {
+  e.preventDefault(); const t = tokenFrom($("#linkIn").value);
+  if (!t){ $("#setupErr").textContent = "זה לא נראה כמו הקישור האישי. הוא נגמר ב-/s/ ואחריו קוד ארוך."; return; }
+  token = t; try { localStorage.setItem(KEY, t); } catch(err) {} $("#setupErr").textContent = ""; boot();
+});
+$("#logout").onclick = () => { if (!window.confirm || confirm("להתנתק ולהזין קישור אחר?")) { try { localStorage.removeItem(KEY); } catch(e) {} token = null; D = null; show("setup"); } };
+$("#refresh").onclick = async () => { $("#refresh").style.opacity = .4; await boot(); $("#refresh").style.opacity = 1; toast("עודכן"); };
+
+/* ---------- navigation ---------- */
+function go(v, first){
+  if (!["home","sched","avail","leave"].includes(v)) v = "home";
+  view = v;
+  $$("main > section").forEach(s => s.hidden = s.id !== "v-" + v);
+  $$("#tabs button").forEach(b => { if (b.dataset.v === v) b.setAttribute("aria-current","page"); else b.removeAttribute("aria-current"); });
+  document.body.classList.toggle("wide", v === "sched" && sMode === "week");
+  if (v === "sched") renderSched();
+  if (!first) window.scrollTo(0,0);
+  if (location.hash.slice(1) !== v) history.replaceState(null, "", "#" + v);
+}
+$$("#tabs button").forEach(b => b.onclick = () => go(b.dataset.v));
+addEventListener("hashchange", () => D && go(location.hash.slice(1)));
+
+/* ---------- home ---------- */
+function myShifts(){
+  return (D.shifts || []).map(s => { const [a,b] = span(s.date, s.start_time, s.end_time); return {...s, a, b, h: hours(a,b), per: shiftPeriod(s)}; }).sort((x,y) => x.a - y.a);
+}
+function renderHome(){
+  const now = new Date(), all = myShifts();
+  const up = all.filter(s => s.b > now), past = all.filter(s => s.b <= now).reverse();
+  const n = up[0];
+  if (n){
+    const live = n.a <= now, rd = relDay(n.date);
+    $("#nextCard").innerHTML = `<div class="next ${n.per === "night" ? "night" : ""}">
+      <div class="k">${live ? "את/ה במשמרת עכשיו" : "המשמרת הבאה"}</div>
+      <div class="d">${rd ? rd + " · " : ""}${DN[n.a.getDay()]} ${dm(n.date)}</div>
+      <div class="t ltr">${esc(n.start_time)}–${esc(n.end_time)}</div>
+      <div class="u">${esc(trim(n.shift_name))} · ${PER[n.per]} · ${n.h} שעות</div>
+      <div class="in">${live ? "מסתיימת בעוד " + until(n.b - now) : "מתחילה בעוד " + until(n.a - now)}</div>
+      <div class="acts"><button id="whoBtn">מי איתי במשמרת</button><button id="calBtn">הוספה ליומן</button></div></div>`;
+    $("#whoBtn").onclick = () => { openDay(n.date); };
+    $("#calBtn").onclick = () => ics([n]);
+  } else {
+    $("#nextCard").innerHTML = `<div class="next"><div class="k">אין משמרות קרובות בסידור</div><div class="d">כשהסידור הבא יפורסם, הוא יופיע כאן.</div></div>`;
+  }
+  const row = s => `<div class="card row ${s.b <= now ? "past" : ""}">
+      <div class="date"><b>${pd(s.date).getDate()}</b><span>${DN[s.a.getDay()]}</span></div>
+      <div class="main"><div class="tm ltr" style="text-align:right">${esc(s.start_time)}–${esc(s.end_time)}</div><div class="nm">${esc(trim(s.shift_name))}</div></div>
+      <span class="dot ${s.per}" title="${PER[s.per]}"></span><span class="small muted">${PER[s.per]}</span></div>`;
+  const rest = up.slice(1);
+  $("#upcoming").innerHTML = rest.length ? rest.map(row).join("") : `<div class="card empty">${n ? "זו המשמרת היחידה שמתוכננת כרגע" : "אין"}</div>`;
+  $("#past").innerHTML = past.map(row).join("");
+  $("#pastBtn").hidden = !past.length;
+}
+$("#pastBtn").onclick = () => { const p = $("#past"); p.hidden = !p.hidden; $("#pastBtn").textContent = p.hidden ? "הצג משמרות קודמות" : "הסתר משמרות קודמות"; };
+
+function ics(list){
+  const st = d => `${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}T${pad(d.getHours())}${pad(d.getMinutes())}00`;
+  const ev = list.map(s => ["BEGIN:VEVENT", `UID:${s.date}-${s.start_time.replace(":","")}@my-shifts`, `DTSTAMP:${st(new Date())}`,
+    `DTSTART:${st(s.a)}`, `DTEND:${st(s.b)}`, `SUMMARY:משמרת – ${trim(s.shift_name)}`,
+    "BEGIN:VALARM","TRIGGER:-PT90M","ACTION:DISPLAY","DESCRIPTION:משמרת בעוד שעה וחצי","END:VALARM","END:VEVENT"].join("\r\n"));
+  const blob = new Blob(["BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//my-shifts//HE\r\n" + ev.join("\r\n") + "\r\nEND:VCALENDAR\r\n"], {type:"text/calendar"});
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "shift.ics"; document.body.appendChild(a); a.click(); a.remove();
+  toast("נפתח קובץ יומן – אשר/י את ההוספה");
+}
+
+/* ---------- schedule ---------- */
+let weeks = [];
+function unitShifts(){ return (D.unit_shifts_by_unit || {})[D.primary_unit_id] || []; }
+function templates(){ return (D.templates_by_unit || {})[D.primary_unit_id] || D.templates || []; }
+function initSched(){
+  const ws = new Set(unitShifts().map(s => s.week_start || sunday(pd(s.date))));
+  (D.published_weeks || []).forEach(k => { const w = String(k).split("__")[1]; if (w) ws.add(w); });
+  weeks = [...ws].sort();
+  const cur = sunday(new Date());
+  sWeek = weeks.includes(cur) ? cur : weeks[weeks.length-1] || cur;
+  sDay = sWeek === cur ? new Date().getDay() : 0;
+}
+function openDay(date){ sWeek = sunday(pd(date)); if (!weeks.includes(sWeek)) weeks.push(sWeek), weeks.sort(); sDay = pd(date).getDay(); setMode("day"); go("sched"); }
+function setMode(m){ sMode = m; $$(".seg button").forEach(b => b.setAttribute("aria-pressed", b.dataset.mode === m)); document.body.classList.toggle("wide", m === "week" && view === "sched"); }
+$$(".seg button").forEach(b => b.onclick = () => { setMode(b.dataset.mode); renderSched(); });
+$("#wPrev").onclick = () => { const i = weeks.indexOf(sWeek); if (i > 0){ sWeek = weeks[i-1]; renderSched(); } };
+$("#wNext").onclick = () => { const i = weeks.indexOf(sWeek); if (i < weeks.length-1){ sWeek = weeks[i+1]; renderSched(); } };
+$("#q").oninput = e => { q = e.target.value.trim(); $("#qx").hidden = !q; renderSched(); };
+$("#qx").onclick = () => { $("#q").value = ""; q = ""; $("#qx").hidden = true; renderSched(); };
+
+/* Build rows: groups (by template name) -> periods -> per-date list of people */
+function buildWeek(){
+  const dates = weekDates(sWeek);
+  const shifts = unitShifts().filter(s => dates.includes(s.date));
+  const tpls = templates().filter(t => t.active !== false);
+  const byId = Object.fromEntries(tpls.map(t => [t.id, t]));
+  const groups = new Map();
+  const order = t => [t.display_order ?? 999, t.sort_order ?? 0];
+  const keyOf = t => trim(t.name);
+  tpls.slice().sort((a,b) => { const [x1,x2] = order(a), [y1,y2] = order(b); return x1-y1 || x2-y2; }).forEach(t => {
+    const k = keyOf(t); if (!groups.has(k)) groups.set(k, {name:k, rows:new Map(), handover: isHandover({shift_name:k})});
+    const g = groups.get(k), pk = period(t) + "|" + t.start_time;
+    if (!g.rows.has(pk)) g.rows.set(pk, {per: period(t), start: t.start_time, end: t.end_time, tids: new Set(), cells: dates.map(() => ({open:false, people:[]}))});
+    const r = g.rows.get(pk); r.tids.add(t.id);
+    dates.forEach((d,i) => { if (activeOn(t, d)) r.cells[i].open = true; });
+  });
+  shifts.forEach(s => {
+    const t = byId[s.shift_template_id];
+    let g, r;
+    if (t){ g = groups.get(keyOf(t)); r = g && g.rows.get(period(t) + "|" + t.start_time); }
+    if (!r){
+      const k = trim(s.shift_name) || "אחר";
+      if (!groups.has(k)) groups.set(k, {name:k, rows:new Map(), handover:isHandover(s)});
+      g = groups.get(k); const pk = shiftPeriod(s) + "|" + s.start_time;
+      if (!g.rows.has(pk)) g.rows.set(pk, {per: shiftPeriod(s), start: s.start_time, end: s.end_time, tids:new Set(), cells: dates.map(() => ({open:false, people:[]}))});
+      r = g.rows.get(pk);
+    }
+    const c = r.cells[dates.indexOf(s.date)]; c.open = true;
+    c.people.push({ name: trim(s.employee_name), me: !!s.is_me, phone: s.phone, address: trim(s.address), date: s.date, unit: g ? g.name : trim(s.shift_name), per: r.per, hrs: `${s.start_time}-${s.end_time}`, note: s.note || s.position_label,
+      custom: (s.start_time !== r.start || s.end_time !== r.end) ? `${s.start_time}-${s.end_time}` : null });
+  });
+  const list = [...groups.values()].map(g => ({...g, rows: [...g.rows.values()].sort((a,b) => PER_ORDER.indexOf(a.per) - PER_ORDER.indexOf(b.per) || a.start.localeCompare(b.start))}));
+  return {dates, groups: list};
+}
+const phoneIcon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2"/></svg>`;
+const hit = (p, g) => q && (p.name.includes(q) || g.name.includes(q));
+let PEOPLE = [];
+const reg = p => (PEOPLE.push(p), PEOPLE.length - 1);
+function renderSched(){
+  if (!D) return;
+  PEOPLE = [];
+  const {dates, groups} = buildWeek(), today = ymd(new Date());
+  $("#wTitle").textContent = `${dm(dates[0])} – ${dm(dates[6])}`;
+  const wi = weeks.indexOf(sWeek); $("#wPrev").disabled = wi <= 0; $("#wNext").disabled = wi >= weeks.length-1;
+  const mine = new Set(); groups.forEach(g => g.rows.forEach(r => r.cells.forEach((c,i) => c.people.some(p => p.me) && mine.add(i))));
+  $("#days").hidden = sMode !== "day";
+  $("#days").innerHTML = dates.map((d,i) => `<button data-i="${i}" aria-pressed="${i === sDay}" class="${d === today ? "today" : ""}" aria-label="${DN[i]} ${dm(d)}${mine.has(i) ? " – יש לך משמרת" : ""}">${mine.has(i) ? "<i></i>" : ""}<span>${DL[i]}</span><b>${pd(d).getDate()}</b></button>`).join("");
+  $$("#days button").forEach(b => b.onclick = () => { sDay = +b.dataset.i; renderSched(); });
+
+  if (sMode === "day"){
+    const html = groups.map(g => {
+      let rows = g.rows.filter(r => r.cells[sDay].open);
+      if (!rows.length) return "";
+      if (g.handover) rows = rows.filter(r => r.cells[sDay].people.length);
+      if (!rows.length) return "";
+      if (q && !g.name.includes(q)) rows = rows.filter(r => r.cells[sDay].people.some(p => p.name.includes(q)));
+      if (!rows.length) return "";
+      const gaps = g.handover ? 0 : rows.filter(r => !r.cells[sDay].people.length).length;
+      return `<div class="card unit"><h3>${esc(g.name)}${gaps ? `<span class="gapcount">${gaps} לא מאויש</span>` : ""}</h3>` + rows.map(r => {
+        const ppl = r.cells[sDay].people;
+        if (!ppl.length) return `<div class="slot"><span class="per"><span class="dot ${r.per}"></span>${PER[r.per]}</span><div class="who"><span class="empty">לא מאויש</span></div><span class="hrs ltr">${esc(r.start)}-${esc(r.end)}</span></div>`;
+        return ppl.map(p => `<div class="slot ${p.me ? "me" : ""} ${!p.me && hit(p,g) && !g.name.includes(q) ? "hit" : ""}">
+          <span class="per"><span class="dot ${r.per}"></span>${PER[r.per]}</span>
+          <button class="who" data-pi="${reg(p)}"><div>${esc(p.name)}${p.me ? " (את/ה)" : ""}</div>${p.note ? `<div class="x">${esc(p.note)}</div>` : ""}</button>
+          <span class="hrs ltr">${esc(p.custom || r.start + "-" + r.end)}</span>
+          ${p.phone && !p.me ? `<a class="call" href="tel:${esc(String(p.phone).replace(/[^\d+]/g,""))}" aria-label="התקשר ל${esc(p.name)}">${phoneIcon}</a>` : ""}</div>`).join("");
+      }).join("") + `</div>`;
+    }).join("");
+    $("#schedOut").innerHTML = `<div class="units">${html || `<div class="card empty">${q ? "לא נמצא" : "אין משמרות ביום הזה"}</div>`}</div>`;
+  } else {
+    let h = `<div class="gridbox"><table class="g"><thead><tr><th class="side">משמרת</th>${dates.map((d,i) => `<th class="${d === today ? "today" : ""}">${DN[i]}<br>${dm(d)}</th>`).join("")}</tr></thead><tbody>`;
+    groups.forEach(g => {
+      let rows = g.rows.filter(r => r.cells.some(c => c.open));
+      if (g.handover) rows = rows.filter(r => r.cells.some(c => c.people.length));
+      if (q && !g.name.includes(q) && !rows.some(r => r.cells.some(c => c.people.some(p => p.name.includes(q))))) return;
+      if (!rows.length) return;
+      h += `<tr class="uh"><td colspan="8"><span>${esc(g.name)}</span></td></tr>`;
+      rows.forEach(r => {
+        h += `<tr><td class="side"><span class="un">${esc(g.name)}</span><span class="pn"><span class="dot ${r.per}"></span>${PER[r.per]}</span><span class="ph ltr">${esc(r.start)}-${esc(r.end)}</span></td>` +
+          r.cells.map(c => {
+            if (!c.open) return `<td class="c"><div class="na">·</div></td>`;
+            if (!c.people.length) return `<td class="c">${g.handover ? `<div class="na">·</div>` : `<div class="p gap">לא מאויש</div>`}</td>`;
+            return `<td class="c">` + c.people.map(p => `<button class="p ${p.me ? "me" : ""} ${!p.me && q && p.name.includes(q) ? "hit" : ""}" data-pi="${reg(p)}">${esc(p.name)}${p.custom ? `<small class="ltr">${esc(p.custom)}</small>` : ""}${p.note ? `<small>${esc(p.note)}</small>` : ""}</button>`).join("") + `</td>`;
+          }).join("") + `</tr>`;
+      });
+    });
+    $("#schedOut").innerHTML = h + `</tbody></table></div>`;
+  }
+  $$("#schedOut [data-pi]").forEach(b => b.onclick = () => openPerson(PEOPLE[+b.dataset.pi]));
+}
+
+/* ---------- contact sheet ---------- */
+function intlPhone(ph){ let d = String(ph || "").replace(/[^\d+]/g, ""); if (d.startsWith("+")) return d.slice(1); if (d.startsWith("0")) return "972" + d.slice(1); return d; }
+function openPerson(p){
+  if (!p) return;
+  const ph = String(p.phone || "").trim(), ad = p.address;
+  const day = p.date ? `${DN[pd(p.date).getDay()]} ${dm(p.date)}` : "";
+  $("#sheetBody").innerHTML = `
+    <div class="sh-name">${esc(p.name)}</div>
+    <div class="sh-sub">${esc(p.unit || "")}${day ? ` · ${day}` : ""} · ${PER[p.per] || ""} <span class="ltr">${esc(p.custom || p.hrs || "")}</span></div>
+    <div class="sh-row"><div class="sh-k">טלפון</div><div class="sh-v ltr">${ph ? esc(ph) : "<span class='muted'>לא רשום</span>"}</div></div>
+    ${ph ? `<div class="sh-acts"><a class="sh-btn call-b" href="tel:${esc(ph.replace(/[^\d+]/g, ""))}">📞 התקשר</a><a class="sh-btn wa-b" href="https://wa.me/${esc(intlPhone(ph))}" target="_blank" rel="noopener">וואטסאפ</a></div>` : ""}
+    <div class="sh-row"><div class="sh-k">כתובת</div><div class="sh-v">${ad ? esc(ad) : "<span class='muted'>לא רשומה</span>"}</div></div>
+    ${ad ? `<div class="sh-acts"><a class="sh-btn waze-b" href="https://waze.com/ul?q=${encodeURIComponent(ad)}&navigate=yes" target="_blank" rel="noopener">ניווט ב-Waze</a><a class="sh-btn map-b" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(ad)}" target="_blank" rel="noopener">Google Maps</a></div>` : ""}`;
+  $("#sheet").hidden = false; requestAnimationFrame(() => $("#sheet").classList.add("on"));
+  $("#sheetClose").focus();
+}
+function closeSheet(){ const s = $("#sheet"); s.classList.remove("on"); setTimeout(() => s.hidden = true, 200); }
+$("#sheet").addEventListener("click", e => { if (e.target.id === "sheet") closeSheet(); });
+$("#sheetClose").onclick = closeSheet;
+addEventListener("keydown", e => { if (e.key === "Escape" && !$("#sheet").hidden) closeSheet(); });
+
+/* ---------- availability ---------- */
+async function loadAvail(ws, silent){
+  aWeek = ws; aBusy = false;
+  if (!silent){ $("#aBody").innerHTML = `<div class="spin" style="margin:40px auto"></div>`; $("#aStatus").innerHTML = ""; }
+  renderAvailTitle();
+  try {
+    A = await call("getPublicSchedule", {week_start: ws});
+    aSel = {}; (A.slots || []).forEach(s => { aSel[`${s.date}|${s.shift_template_id}`] = s.status === "preferred" ? "available" : s.status; });
+    aNote = A.note || "";
+    const submitted = (A.slots || []).some(s => s.submitted);
+    const needs = A.submission_open && !submitted;
+    if (ws === sunday(addDays(ymd(new Date()), 7))){
+      $("#availPip").hidden = !needs;
+      const al = $("#availAlert");
+      al.hidden = !A.submission_open;
+      al.className = "alert" + (needs ? " warn" : "");
+      al.innerHTML = needs ? `<span><b>הגשת זמינות לשבוע ${dm(ws)} פתוחה</b>עדיין לא הגשת</span><span class="arrow">‹</span>`
+                           : `<span><b>זמינות לשבוע ${dm(ws)} הוגשה ✓</b>אפשר לשנות עד סגירת ההגשה</span><span class="arrow">‹</span>`;
+      al.onclick = () => { if (aWeek !== ws) loadAvail(ws); go("avail"); };
+    }
+    renderAvail();
+  } catch(e){
+    $("#aStatus").innerHTML = `<div class="status err">לא הצלחתי לטעון: ${esc(e.message)}</div>`; $("#aBody").innerHTML = "";
+  }
+}
+function renderAvailTitle(){
+  const ds = weekDates(aWeek); $("#aTitle").textContent = `${dm(ds[0])} – ${dm(ds[6])}`;
+  const first = sunday(addDays(ymd(new Date()), 7)), i = Math.round((pd(aWeek) - pd(first))/6048e5);
+  $("#aPrev").disabled = i <= 0; $("#aNext").disabled = i >= 8;
+}
+$("#aPrev").onclick = () => loadAvail(addDays(aWeek, -7));
+$("#aNext").onclick = () => loadAvail(addDays(aWeek, 7));
+function availRows(){
+  const tp = (A.templates || []), patrol = !!A.is_patrol_unit;
+  return weekDates(aWeek).map(d => {
+    const act = tp.filter(t => activeOn(t, d));
+    let opts;
+    if (patrol) opts = PER_ORDER.filter(p => act.some(t => period(t) === p)).map(p => ({key:`period:${p}`, label:PER[p], per:p}));
+    else opts = act.sort((a,b) => (a.start_time||"").localeCompare(b.start_time||"")).map(t => ({key:t.id, label:trim(t.name), sub:`${t.start_time}-${t.end_time}`, per:period(t)}));
+    return {d, opts};
+  }).filter(x => x.opts.length);
+}
+function checkAvail(){
+  const rows = availRows(), total = rows.reduce((n,r) => n + r.opts.length, 0);
+  let marked = 0, days = new Set();
+  rows.forEach(r => r.opts.forEach(o => { const v = aSel[`${r.d}|${o.key}`]; if (v) marked++; if (v === "available") days.add(r.d); }));
+  const min = A.min_weekly_shifts || 0;
+  let err = "";
+  if (A.is_patrol_unit && marked < total) err = `נשארו ${total - marked} משבצות לסמן`;
+  else if (days.size < min) err = `צריך לפחות ${min} ימים שונים עם "יכול" (סימנת ${days.size})`;
+  return {total, marked, days: days.size, err};
+}
+function renderAvail(){
+  const open = !!A.submission_open, submitted = (A.slots || []).some(s => s.submitted);
+  let st;
+  if (open && submitted) st = `<div class="status ok">✓ הזמינות הוגשה. אפשר לשנות ולהגיש שוב עד סגירת ההגשה.</div>`;
+  else if (open) st = `<div class="status info">ההגשה לשבוע הזה פתוחה. סמן/י לכל משמרת אם את/ה יכול/ה.</div>`;
+  else st = `<div class="status closed">${A.within_window ? "ההגשה לשבוע הזה סגורה כרגע." : "אפשר להגיש זמינות עד חודשיים מראש בלבד."}</div>`;
+  $("#aStatus").innerHTML = st;
+  const rows = availRows(), dis = open ? "" : "disabled";
+  const weekend = d => { const w = pd(d).getDay(); return w === 5 || w === 6; };
+  const seg = `<div class="seg" role="group" aria-label="תצוגה"><button data-av="week" aria-pressed="${aView === "week"}">טבלת שבוע</button><button data-av="list" aria-pressed="${aView === "list"}">לפי ימים</button></div>`;
+  let weekGrid = "";
+  if (aView === "week"){
+    const lines = [];
+    rows.forEach(r => r.opts.forEach(o => { const id = o.per + "|" + o.label; if (!lines.find(l => l.id === id)) lines.push({id, per:o.per, label:o.label}); }));
+    lines.sort((a,b) => PER_ORDER.indexOf(a.per) - PER_ORDER.indexOf(b.per));
+    const days = weekDates(aWeek);
+    weekGrid = `<p class="how">הקש/י על משבצת כדי לסמן <b style="color:var(--yes)">יכול</b> / <b style="color:var(--no)">לא יכול</b>. הקשה על יום או על משמרת מסמנת את כל השורה.</p>
+      <div class="agbox"><table class="ag"><thead><tr><th></th>${days.map(d => { const w = pd(d).getDay(); return `<th><button class="dh ${w >= 5 ? "we" : ""}" data-d="${d}" ${dis} aria-label="כל יום ${DN[w]}">${DL[w]}<b>${pd(d).getDate()}</b></button></th>`; }).join("")}</tr></thead><tbody>` +
+      lines.map(l => `<tr><th><button class="rh" data-line="${esc(l.id)}" ${dis}><span class="dot ${l.per}"></span>${esc(l.label)}</button></th>` + days.map(d => {
+        const r = rows.find(x => x.d === d), o = r && r.opts.find(x => x.per + "|" + x.label === l.id);
+        if (!o) return `<td><span class="ac na">–</span></td>`;
+        const k = `${d}|${o.key}`;
+        return `<td><button class="ac" data-k="${esc(k)}" data-line="${esc(l.id)}" ${dis} aria-label="${DN[pd(d).getDay()]} ${esc(l.label)}"></button></td>`; }).join("") + `</tr>`).join("") +
+      `</tbody></table></div>`;
+  }
+  $("#aBody").innerHTML = seg + (open ? `<div class="chips">
+      <button data-p="all">הכל יכול</button><button data-p="nonight">בלי לילות</button><button data-p="none">הכל לא</button><button data-p="clear">ניקוי</button></div>` : "") +
+    (aView === "week" ? weekGrid : rows.map(r => `<div class="card aday"><div class="h">יום ${DN[pd(r.d).getDay()]} <span>${dm(r.d)}</span>${weekend(r.d) ? "<em>סופ״ש</em>" : ""}</div>` +
+      r.opts.map(o => { const k = `${r.d}|${o.key}`, v = aSel[k];
+        return `<div class="arow"><div class="lb"><span class="dot ${o.per}"></span>${esc(o.label)}${o.sub ? ` <small class="ltr">${esc(o.sub)}</small>` : ""}</div>
+          <div class="tog" role="group" aria-label="${esc(o.label)}"><button class="y" data-k="${esc(k)}" data-v="available" aria-pressed="${v === "available"}" ${dis}>יכול</button><button class="n" data-k="${esc(k)}" data-v="unavailable" aria-pressed="${v === "unavailable"}" ${dis}>לא יכול</button></div></div>`; }).join("") + `</div>`).join("")) +
+    `<label class="l" for="aNote">בקשה מיוחדת למנהל</label><textarea id="aNote" ${dis} placeholder="לדוגמה: ביום חמישי אני חייב לסיים עד 18:00"></textarea>` +
+    (open ? `<div class="dock"><div class="prog" id="aProg"></div><button class="btn" id="aSend">${submitted ? "עדכון ההגשה" : "שליחת זמינות"}</button></div>` : "");
+  $("#aNote").value = aNote; $("#aNote").oninput = e => aNote = e.target.value;
+  $$("#aBody .tog button").forEach(b => b.onclick = () => { const k = b.dataset.k; aSel[k] = aSel[k] === b.dataset.v ? undefined : b.dataset.v; paintAvail(); });
+  $$("#aBody .chips button").forEach(b => b.onclick = () => {
+    const p = b.dataset.p;
+    availRows().forEach(r => r.opts.forEach(o => { const k = `${r.d}|${o.key}`;
+      aSel[k] = p === "clear" ? undefined : p === "all" ? "available" : p === "none" ? "unavailable" : (o.per === "night" ? "unavailable" : "available"); }));
+    paintAvail();
+  });
+  $$("#aBody [data-av]").forEach(b => b.onclick = () => { aView = b.dataset.av; try { localStorage.setItem("ss_aview", aView); } catch(e) {} renderAvail(); });
+  $$("#aBody .ac[data-k]").forEach(b => b.onclick = () => { const k = b.dataset.k; aSel[k] = aSel[k] === "available" ? "unavailable" : "available"; paintAvail(); });
+  const setMany = keys => { const allYes = keys.every(k => aSel[k] === "available"); keys.forEach(k => aSel[k] = allYes ? "unavailable" : "available"); paintAvail(); };
+  $$("#aBody .dh").forEach(b => b.onclick = () => setMany($$(`#aBody .ac[data-k^="${b.dataset.d}|"]`).map(x => x.dataset.k)));
+  $$("#aBody .rh").forEach(b => b.onclick = () => setMany($$("#aBody .ac[data-k]").filter(x => x.dataset.line === b.dataset.line).map(x => x.dataset.k)));
+  if (open) $("#aSend").onclick = sendAvail;
+  paintAvail();
+}
+function paintAvail(){
+  $$("#aBody .tog button").forEach(b => b.setAttribute("aria-pressed", aSel[b.dataset.k] === b.dataset.v));
+  $$("#aBody .ac[data-k]").forEach(b => { const v = aSel[b.dataset.k] || ""; b.dataset.s = v; b.textContent = v === "available" ? "✓" : v === "unavailable" ? "✕" : ""; b.setAttribute("aria-pressed", v === "available"); });
+  const pr = $("#aProg"); if (!pr) return;
+  const c = checkAvail();
+  pr.innerHTML = `<span>סומנו ${c.marked} מתוך ${c.total}</span><span class="${c.err ? "bad" : ""}">${c.err ? esc(c.err) : "מוכן לשליחה ✓"}</span>`;
+}
+async function sendAvail(){
+  const c = checkAvail();
+  if (c.err){ toast(c.err); const first = $$("#aBody .arow").find(r => ![...r.querySelectorAll("button")].some(b => b.getAttribute("aria-pressed") === "true")); first && first.scrollIntoView({block:"center", behavior:"smooth"}); return; }
+  if (aBusy) return; aBusy = true; $("#aSend").disabled = true; $("#aSend").textContent = "שולח…";
+  const slots = Object.entries(aSel).filter(([,v]) => v).map(([k,v]) => { const [date, shift_template_id] = k.split("|"); return {date, shift_template_id, status:v}; });
+  try { await call("submitPublicAvailability", {week_start: aWeek, slots, note: aNote}); toast("הזמינות נשלחה ✓"); await loadAvail(aWeek, true); window.scrollTo({top:0, behavior:"smooth"}); }
+  catch(e){ toast("השליחה נכשלה: " + e.message); $("#aSend").disabled = false; $("#aSend").textContent = "שליחת זמינות"; aBusy = false; }
+}
+
+/* ---------- leave ---------- */
+function renderLeave(){
+  $("#types").innerHTML = Object.entries(LEAVE).map(([k,v]) => `<button data-t="${k}" aria-pressed="${k === lType}">${v}</button>`).join("");
+  $$("#types button").forEach(b => b.onclick = () => { lType = b.dataset.t; $$("#types button").forEach(x => x.setAttribute("aria-pressed", x === b)); });
+  const list = (D.leave_requests || []).slice().sort((a,b) => String(b.start_date).localeCompare(String(a.start_date)));
+  $("#reqs").innerHTML = list.length ? list.map(r => `<div class="req"><div class="m"><b>${esc(LEAVE[r.type] || r.type)} · <span class="ltr">${dm(r.start_date)}${r.end_date && r.end_date !== r.start_date ? "–" + dm(r.end_date) : ""}</span></b>
+      <span>${esc(r.reason || "")}${r.reviewer_note ? ` · מנהל: ${esc(r.reviewer_note)}` : ""}</span></div><span class="badge ${esc(r.status)}">${esc(LSTAT[r.status] || r.status)}</span></div>`).join("")
+    : `<div class="empty">עוד לא שלחת בקשות</div>`;
+  $("#from").min = ymd(new Date());
+}
+function checkLeave(){
+  const f = $("#from").value, t = $("#to").value; let ok = false, m = "";
+  if (f && t){ const n = Math.round((pd(t) - pd(f))/864e5) + 1; if (n < 1) m = "תאריך הסיום לפני תאריך ההתחלה"; else { ok = true; m = n === 1 ? "יום אחד" : `${n} ימים`; } }
+  $("#cnt").textContent = m; $("#cnt").style.color = ok ? "" : "var(--no)"; $("#lSend").disabled = !ok; return ok;
+}
+$("#from").addEventListener("change", () => { if (!$("#to").value || $("#to").value < $("#from").value) $("#to").value = $("#from").value; $("#to").min = $("#from").value; checkLeave(); });
+$("#to").addEventListener("change", checkLeave);
+$("#lSend").onclick = async () => {
+  if (!checkLeave()) return; const b = $("#lSend"); b.disabled = true; b.textContent = "שולח…";
+  try {
+    await call("submitPublicLeaveRequest", {type:lType, start_date:$("#from").value, end_date:$("#to").value, reason:$("#reason").value.trim()});
+    $("#from").value = $("#to").value = $("#reason").value = ""; checkLeave(); toast("הבקשה נשלחה למנהל ✓");
+    D = await call("getPublicSchedule"); renderLeave();
+  } catch(e){ toast("השליחה נכשלה: " + e.message); }
+  b.textContent = "שליחת בקשה"; checkLeave();
+};
+
+setInterval(() => { if (D && view === "home") renderHome(); }, 60000);
+boot();
+}
+</script>
+</body>
+</html>
